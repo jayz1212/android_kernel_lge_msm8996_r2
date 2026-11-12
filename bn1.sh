@@ -97,7 +97,7 @@ USE_CCACHE=yes
 THREADS=$(grep -c "processor" /proc/cpuinfo)
 
 # root directory where toolchains are downloaded/extracted to
-TOOLCHAINS_DIR=/tmp/src/android/toolchains
+TOOLCHAINS_DIR=/workspaces/toolchains
 
 # Neutron Clang lives here; installed automatically via AntMan if missing
 CLANG_DIR=$TOOLCHAINS_DIR/neutron-clang
@@ -108,6 +108,10 @@ CLANG_DIR=$TOOLCHAINS_DIR/neutron-clang
 # paths below if you keep them somewhere else.
 GCC64_DIR=$TOOLCHAINS_DIR/aarch64-elf
 GCC32_DIR=$TOOLCHAINS_DIR/arm-eabi
+
+# AntMan source and the marker that records the one-time glibc patch
+ANTMAN_URL="https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman"
+GLIBC_MARKER="$CLANG_DIR/.glibc_patched"
 
 # -------------------------------- END -----------------------------------
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -124,22 +128,40 @@ ABORT() {
 	exit 1
 }
 
-# installs Neutron Clang via AntMan if it isn't already present
+# downloads antman as a real file so it can be re-run for patching
+DOWNLOAD_ANTMAN() {
+	curl -fsSL -o antman "$ANTMAN_URL" || ABORT "Failed to download AntMan!"
+	chmod +x antman
+}
+
+# installs Neutron Clang via AntMan if missing, then patches glibc once
 SETUP_TOOLCHAINS() {
-	if [ -d "$CLANG_DIR/bin" ]; then
-		return 0
+	if [ ! -d "$CLANG_DIR/bin" ]; then
+		echo -e $COLOR_G"Neutron Clang not found! Installing using AntMan..."$COLOR_N
+		mkdir -p "$CLANG_DIR" || ABORT "Failed to create $CLANG_DIR"
+
+		(
+			cd "$CLANG_DIR" || exit 1
+			DOWNLOAD_ANTMAN
+			./antman -S
+		) || ABORT "AntMan installation failed!"
+
+		[ -x "$CLANG_DIR/bin/clang" ] \
+			|| ABORT "Neutron Clang install verification failed at $CLANG_DIR/bin/clang"
 	fi
 
-	echo -e $COLOR_G"Neutron Clang not found! Installing using AntMan..."$COLOR_N
-	mkdir -p "$CLANG_DIR" || ABORT "Failed to create $CLANG_DIR"
+	# host glibc is older than the toolchain requires, so patch once
+	if [ ! -f "$GLIBC_MARKER" ]; then
+		echo -e $COLOR_G"Patching toolchain for host glibc..."$COLOR_N
 
-	(
-		cd "$CLANG_DIR" || exit 1
-		bash <(curl -s "https://raw.githubusercontent.com/Neutron-Toolchains/antman/main/antman") -S
-	) || ABORT "AntMan installation failed!"
+		(
+			cd "$CLANG_DIR" || exit 1
+			[ -f antman ] || DOWNLOAD_ANTMAN
+			./antman --patch=glibc
+		) || ABORT "glibc patch failed!"
 
-	[ -x "$CLANG_DIR/bin/clang" ] \
-		|| ABORT "Neutron Clang install verification failed at $CLANG_DIR/bin/clang"
+		touch "$GLIBC_MARKER"
+	fi
 }
 
 # installs ccache via the system package manager if it isn't already available
@@ -196,7 +218,7 @@ export CLANG_TRIPLE="aarch64-linux-gnu-"
 export LLVM=1
 export LLVM_IAS=1
 if [ "$USE_CCACHE" = "yes" ]; then
-  export CCACHE_DIR="/tmp/src/android/ccache"
+  export CCACHE_DIR="/workspaces/ccache"
   mkdir -p "$CCACHE_DIR" || ABORT "Failed to create $CCACHE_DIR"
   MAKE_CC="ccache clang"
 else
@@ -466,5 +488,7 @@ echo -e $COLOR_G"Finished building ${DEVICE} ${VER} -- Kernel compilation took $
 if [ $SINGLEBUILD = "yes" ]; then
     echo -e $COLOR_P"Run './copy_finished.sh' to create the flashable AnyKernel zip."$COLOR_N
 	./copy_finished.sh
-	curl -sf https://raw.githubusercontent.com/xc112lg/evolutiion_lgg6/refs/heads/main/upkernel.sh  | bash
+	# Removed: the remote "curl ... | bash" line. It ran unreviewed code from a
+	# GitHub repo on every build. Re-add it only with a pinned commit hash, e.g.:
+	# curl -sf https://raw.githubusercontent.com/xc112lg/evolutiion_lgg6/<commit-sha>/upkernel.sh | bash
 fi
