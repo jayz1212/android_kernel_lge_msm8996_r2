@@ -14,6 +14,7 @@
 #include <linux/delay.h>
 #include <linux/err.h>
 #include <linux/init.h>
+#include <linux/jiffies.h>
 #include <linux/kernel.h>
 
 #include <linux/io.h>
@@ -25,6 +26,7 @@
 #include <linux/delay.h>
 #include <linux/input/qpnp-power-on.h>
 #include <linux/of_address.h>
+#include <linux/workqueue.h>
 
 #include <asm/cacheflush.h>
 #include <asm/system_misc.h>
@@ -39,6 +41,8 @@
 #define EMERGENCY_DLOAD_MAGIC2    0xC67E4350
 #define EMERGENCY_DLOAD_MAGIC3    0x77777777
 #define EMMC_DLOAD_TYPE		0x2
+#define BOOT_WATCHDOG_TIMEOUT_MS	(10 * 60 * MSEC_PER_SEC)
+#define RESTART_REASON_RECOVERY	0x77665502
 
 #define SCM_IO_DISABLE_PMIC_ARBITER	1
 #define SCM_IO_DEASSERT_PS_HOLD		2
@@ -64,11 +68,62 @@ static void scm_disable_sdi(void);
 */
 
 static int in_panic;
+static bool restart_ready;
+static bool recovery_on_failure;
+module_param(recovery_on_failure, bool, 0444);
+MODULE_PARM_DESC(recovery_on_failure, "Reboot into recovery on panic");
+
+bool msm_recovery_on_failure(void)
+{
+	return recovery_on_failure && READ_ONCE(restart_ready) && restart_reason;
+}
+EXPORT_SYMBOL_GPL(msm_recovery_on_failure);
+
+static bool boot_watchdog;
+
+static void msm_boot_watchdog_expired(struct work_struct *work)
+{
+	if (READ_ONCE(boot_watchdog))
+		panic("Android boot did not complete within 10 minutes");
+}
+
+static DECLARE_DELAYED_WORK(msm_boot_watchdog, msm_boot_watchdog_expired);
+
+static int msm_set_boot_watchdog(const char *val, const struct kernel_param *kp)
+{
+	bool arm;
+	int ret = kstrtobool(val, &arm);
+
+	if (ret)
+		return ret;
+	if (arm && !msm_recovery_on_failure())
+		return -EOPNOTSUPP;
+
+	WRITE_ONCE(boot_watchdog, arm);
+	if (arm)
+		schedule_delayed_work(&msm_boot_watchdog,
+				      msecs_to_jiffies(BOOT_WATCHDOG_TIMEOUT_MS));
+	else
+		cancel_delayed_work_sync(&msm_boot_watchdog);
+	return 0;
+}
+
+static const struct kernel_param_ops boot_watchdog_ops = {
+	.set = msm_set_boot_watchdog,
+	.get = param_get_bool,
+};
+module_param_cb(boot_watchdog, &boot_watchdog_ops, &boot_watchdog, 0600);
+MODULE_PARM_DESC(boot_watchdog, "Enter recovery if Android boot takes over 10 minutes");
 
 static int panic_prep_restart(struct notifier_block *this,
 			      unsigned long event, void *ptr)
 {
 	in_panic = 1;
+	if (msm_recovery_on_failure()) {
+		/* Keep the recovery reason if the hardware watchdog resets us first. */
+		__raw_writel(RESTART_REASON_RECOVERY, restart_reason);
+		mb();
+	}
 	return NOTIFY_DONE;
 }
 
@@ -271,7 +326,11 @@ static void halt_spmi_pmic_arbiter(void)
 
 static void msm_restart_prepare(const char *cmd)
 {
+	bool panic_recovery = in_panic && msm_recovery_on_failure();
 	bool need_warm_reset = false;
+
+	if (panic_recovery)
+		cmd = "recovery";
 
 #ifdef CONFIG_QCOM_DLOAD_MODE
 
@@ -280,7 +339,7 @@ static void msm_restart_prepare(const char *cmd)
 	 * Kill download mode if master-kill switch is set
 	 */
 
-	set_dload_mode(download_mode &&
+	set_dload_mode(!panic_recovery && download_mode &&
 			(in_panic || restart_mode == RESTART_DLOAD));
 #endif
 
@@ -299,15 +358,15 @@ static void msm_restart_prepare(const char *cmd)
 	need_warm_reset = true;
 #endif
 
-	/* Perform a regular reboot upon panic or unspecified command */
-	if (in_panic || !cmd) {
+	/* Preserve the normal panic restart on boards without recovery enabled. */
+	if (!panic_recovery && (in_panic || !cmd)) {
 		__raw_writel(0x77665501, restart_reason);
 		cmd = NULL;
 		in_panic = false;
 	}
 
 	/* Hard reset the PMIC unless memory contents must be maintained. */
-	if (need_warm_reset || in_panic) {
+	if (need_warm_reset || panic_recovery) {
 		qpnp_pon_system_pwr_off(PON_POWER_OFF_WARM_RESET);
 	} else {
 		qpnp_pon_system_pwr_off(PON_POWER_OFF_HARD_RESET);
@@ -321,7 +380,7 @@ static void msm_restart_prepare(const char *cmd)
 		} else if (!strncmp(cmd, "recovery", 8)) {
 			qpnp_pon_set_restart_reason(
 				PON_RESTART_REASON_RECOVERY);
-			__raw_writel(0x77665502, restart_reason);
+			__raw_writel(RESTART_REASON_RECOVERY, restart_reason);
 		} else if (!strncmp(cmd, "fota", 4)) {
 			qpnp_pon_set_restart_reason(
 				PON_RESTART_REASON_FOTA);
@@ -442,7 +501,7 @@ static void do_msm_restart(enum reboot_mode reboot_mode, const char *cmd)
 	 * device will take the usual restart path.
 	 */
 
-	if (WDOG_BITE_ON_PANIC && in_panic)
+	if (WDOG_BITE_ON_PANIC && in_panic && !msm_recovery_on_failure())
 		msm_trigger_wdog_bite();
 #endif
 
@@ -619,8 +678,6 @@ static int msm_restart_probe(struct platform_device *pdev)
 	struct device_node *np;
 	int ret = 0;
 
-	atomic_notifier_chain_register(&panic_notifier_list, &panic_blk);
-
 #ifdef CONFIG_QCOM_DLOAD_MODE
 	if (scm_is_call_available(SCM_SVC_BOOT, SCM_DLOAD_CMD) > 0)
 		scm_dload_supported = true;
@@ -717,7 +774,6 @@ skip_sysfs_create:
 		tcsr_boot_misc_detect = mem->start;
 
 	pm_power_off = do_msm_poweroff;
-	arm_pm_restart = do_msm_restart;
 
 	if (scm_is_call_available(SCM_SVC_PWR, SCM_IO_DISABLE_PMIC_ARBITER) > 0)
 		scm_pmic_arbiter_disable_supported = true;
@@ -725,11 +781,15 @@ skip_sysfs_create:
 	if (scm_is_call_available(SCM_SVC_PWR, SCM_IO_DEASSERT_PS_HOLD) > 0)
 		scm_deassert_ps_hold_supported = true;
 
+	atomic_notifier_chain_register(&panic_notifier_list, &panic_blk);
+
 #ifdef CONFIG_QCOM_DLOAD_MODE
 	set_dload_mode(download_mode);
 	if (!download_mode)
 		scm_disable_sdi();
 #endif
+	arm_pm_restart = do_msm_restart;
+	WRITE_ONCE(restart_ready, true);
 	return 0;
 
 err_restart_reason:

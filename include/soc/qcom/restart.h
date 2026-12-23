@@ -14,11 +14,22 @@
 #ifndef _ASM_ARCH_MSM_RESTART_H_
 #define _ASM_ARCH_MSM_RESTART_H_
 
+#include <linux/types.h>
+
 #define RESTART_NORMAL 0x0
 #define RESTART_DLOAD  0x1
 
 void msm_set_restart_mode(int mode);
 extern int pmic_reset_irq;
+
+#ifdef CONFIG_POWER_RESET_QCOM
+bool msm_recovery_on_failure(void);
+#else
+static inline bool msm_recovery_on_failure(void)
+{
+	return false;
+}
+#endif
 
 #endif
 
