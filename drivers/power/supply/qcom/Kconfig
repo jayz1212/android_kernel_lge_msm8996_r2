@@ -2,6 +2,12 @@
 
 menu "Qualcomm Technologies, Inc. Charger and Fuel Gauge support"
 
+config QPNP_SMBCHARGER
+	tristate "Qualcomm Technologies, Inc. QPNP SMBCharger driver (PMI8994/PMI8996)"
+	depends on MFD_SPMI_PMIC && OF
+	help
+	  Legacy QPNP SMBCharger driver for PMI8994/PMI8996 PMICs.
+
 config QPNP_SMB2
         tristate "SMB2 Battery Charger"
         depends on MFD_SPMI_PMIC
