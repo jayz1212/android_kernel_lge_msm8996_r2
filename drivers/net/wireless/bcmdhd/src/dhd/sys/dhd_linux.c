@@ -140,6 +140,7 @@ extern void register_page_corrupt_cb(page_corrupt_cb_t cb, void* handle);
 #if defined(DHD_LB)
 /* Dynamic CPU selection for load balancing */
 #include <linux/cpu.h>
+#include <linux/cpuhotplug.h>
 #include <linux/cpumask.h>
 #include <linux/notifier.h>
 #include <linux/workqueue.h>
@@ -684,6 +685,9 @@ typedef struct dhd_info {
 	cpumask_var_t cpumask_primary_new, cpumask_secondary_new; /* temp */
 
 	struct notifier_block cpu_notifier;
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 10, 0)
+	int cpuhp_state;
+#endif
 
 	/* Tasklet to handle Tx Completion packet freeing */
 	struct tasklet_struct tx_compl_tasklet;
@@ -1071,6 +1075,34 @@ void dhd_select_cpu_candidacy(dhd_info_t *dhd)
  * One of the task it does is to trigger the CPU Candidacy algorithm
  * for load balancing.
  */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 10, 0)
+static dhd_info_t *g_dhd_cpuhp;
+
+static int dhd_cpu_online(unsigned int cpu)
+{
+	dhd_info_t *dhd = g_dhd_cpuhp;
+
+	if (!dhd)
+		return 0;
+	DHD_LB_STATS_INCR(dhd->cpu_online_cnt[cpu]);
+	cpumask_set_cpu(cpu, dhd->cpumask_curr_avail);
+	dhd_select_cpu_candidacy(dhd);
+	return 0;
+}
+
+static int dhd_cpu_offline(unsigned int cpu)
+{
+	dhd_info_t *dhd = g_dhd_cpuhp;
+
+	if (!dhd)
+		return 0;
+	DHD_LB_STATS_INCR(dhd->cpu_offline_cnt[cpu]);
+	cpumask_clear_cpu(cpu, dhd->cpumask_curr_avail);
+	dhd_select_cpu_candidacy(dhd);
+	return 0;
+}
+#endif
+
 int
 dhd_cpu_callback(struct notifier_block *nfb, unsigned long action, void *hcpu)
 {
@@ -7239,9 +7271,14 @@ dhd_attach(osl_t *osh, struct dhd_bus *bus, uint bus_hdrlen)
 		 * CPU Hotplug framework to change the CPU for each job dynamically
 		 * using candidacy algorithm.
 		 */
-		dhd->cpu_notifier.notifier_call = dhd_cpu_callback;
 #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 10, 0)
+		dhd->cpu_notifier.notifier_call = dhd_cpu_callback;
 		register_cpu_notifier(&dhd->cpu_notifier); /* Register a callback */
+#else
+		g_dhd_cpuhp = dhd;
+		dhd->cpuhp_state = cpuhp_setup_state_nocalls(CPUHP_AP_ONLINE_DYN,
+			"bcmdhd:online", dhd_cpu_online, dhd_cpu_offline);
+		dhd->cpu_notifier.notifier_call = (dhd->cpuhp_state >= 0) ? dhd_cpu_callback : NULL;
 #endif
 	} else {
 		/*
@@ -10019,10 +10056,15 @@ void dhd_detach(dhd_pub_t *dhdp)
 	tasklet_disable(&dhd->rx_compl_tasklet);
 	tasklet_kill(&dhd->rx_compl_tasklet);
 #endif /* DHD_LB_RXC */
-	if (dhd->cpu_notifier.notifier_call != NULL)
+	if (dhd->cpu_notifier.notifier_call != NULL) {
 #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 10, 0)
 		unregister_cpu_notifier(&dhd->cpu_notifier);
+#else
+		cpuhp_remove_state_nocalls(dhd->cpuhp_state);
+		g_dhd_cpuhp = NULL;
+		dhd->cpu_notifier.notifier_call = NULL;
 #endif
+	}
 	dhd_cpumasks_deinit(dhd);
 #endif /* DHD_LB */
 
