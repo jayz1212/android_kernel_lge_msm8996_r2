@@ -611,8 +611,15 @@ static void msm_restart_prepare(const char *cmd)
 	 * Kill download mode if master-kill switch is set
 	 */
 
-	set_dload_mode(download_mode &&
-			(in_panic || restart_mode == RESTART_DLOAD));
+	if (in_panic) {
+		/* Reboot cleanly into recovery with warm reset to preserve ramoops */
+		set_dload_mode(0);
+		need_warm_reset = true;
+		cmd = "recovery";
+	} else {
+		set_dload_mode(download_mode &&
+				(restart_mode == RESTART_DLOAD));
+	}
 #else
 	set_dload_mode(0);
 #endif
@@ -738,7 +745,8 @@ static void do_msm_restart(enum reboot_mode reboot_mode, const char *cmd)
 	 * Trigger a watchdog bite here and if this fails,
 	 * device will take the usual restart path.
 	 */
-	if (WDOG_BITE_ON_PANIC && in_panic)
+	/* Skip wdog bite on panic so warm reset reboots into recovery */
+	if (0 && WDOG_BITE_ON_PANIC && in_panic)
 		msm_trigger_wdog_bite();
 #endif
 
