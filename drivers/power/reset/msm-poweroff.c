@@ -272,6 +272,12 @@ static void halt_spmi_pmic_arbiter(void)
 static void msm_restart_prepare(const char *cmd)
 {
 	bool need_warm_reset = false;
+	bool vold_failed = cmd && !strcmp(cmd, "vold-failed");
+
+	if (vold_failed) {
+		pr_notice("vold failed during boot, requesting recovery\n");
+		cmd = "recovery";
+	}
 
 #ifdef CONFIG_QCOM_DLOAD_MODE
 
@@ -307,7 +313,7 @@ static void msm_restart_prepare(const char *cmd)
 	}
 
 	/* Hard reset the PMIC unless memory contents must be maintained. */
-	if (need_warm_reset) {
+	if (need_warm_reset || vold_failed) {
 		qpnp_pon_system_pwr_off(PON_POWER_OFF_WARM_RESET);
 	} else {
 		qpnp_pon_system_pwr_off(PON_POWER_OFF_HARD_RESET);
