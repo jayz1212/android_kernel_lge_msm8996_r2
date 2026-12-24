@@ -340,6 +340,13 @@ config PWM_PXA
 	  To compile this driver as a module, choose M here: the module
 	  will be called pwm-pxa.
 
+config PWM_QPNP
+	tristate "Qualcomm Technologies, Inc. QPNP PWM/LPG driver"
+	depends on MFD_SPMI_PMIC && OF
+	help
+	  This driver supports the QPNP PWM/LPG module found in legacy
+	  Qualcomm PMIC chips such as PM8994 and PMI8994.
+
 config PWM_QTI_LPG
 	tristate "Qualcomm Technologies, Inc. LPG driver"
 	depends on  MFD_SPMI_PMIC && OF
