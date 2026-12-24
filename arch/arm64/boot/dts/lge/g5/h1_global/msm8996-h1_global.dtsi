@@ -67,7 +67,7 @@
 
 	lge,monitor-thermal {
 		compatible = "lge,monitor-thermal";
-		status = "ok";
+		status = "disabled"; /* no driver in 4.4 or 4.19 */
 		lge,hot-poll-time = <10000>;
 		lge,hot-crit-temp = <48>;
 		lge,poll-time = <60000>;
