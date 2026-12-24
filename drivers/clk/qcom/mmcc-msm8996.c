@@ -3351,6 +3351,10 @@ static const struct qcom_cc_desc mmcc_msm8996_desc = {
 
 static const struct of_device_id mmcc_msm8996_match_table[] = {
 	{ .compatible = "qcom,mmcc-msm8996" },
+	{ .compatible = "qcom,mmsscc-8996" },
+	{ .compatible = "qcom,mmsscc-8996-v2" },
+	{ .compatible = "qcom,mmsscc-8996-v3" },
+	{ .compatible = "qcom,mmsscc-8996-pro" },
 	{ }
 };
 MODULE_DEVICE_TABLE(of, mmcc_msm8996_match_table);
