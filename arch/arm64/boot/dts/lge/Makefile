@@ -68,10 +68,10 @@ ifeq ($(CONFIG_MACH_MSM8996_ELSA_GLOBAL_LIVE_DUMMY),y)
 DTS_TARGET := v20/elsa_global_livedummy
 endif
 
-ALL_DTS := $(notdir $(wildcard echo $(srctree)/$(src)/$(DTS_TARGET)/*.dts))
+ALL_DTS := $(notdir $(wildcard $(srctree)/$(src)/$(DTS_TARGET)/*.dts))
 dtb-y += $(patsubst %.dts,%.dtb,$(ALL_DTS))
 
-DTB_NAMES := $(subst $\",,$(CONFIG_BUILD_ARM_APPENDED_DTB_IMAGE_NAMES))
+DTB_NAMES := $(subst $\",,$(CONFIG_BUILD_ARM64_APPENDED_DTB_IMAGE_NAMES))
 ifneq ($(DTB_NAMES),)
 DTB_LIST := $(addsuffix .dtb,$(DTB_NAMES))
 else
@@ -80,7 +80,18 @@ endif
 
 always  := $(addprefix ../,$(DTB_LIST))
 
-$(obj)/../%.dtb: $(src)/$(DTS_TARGET)/%.dts FORCE
-	$(call if_changed_dep,dtc)
+quiet_cmd_lge_dtc = DTC     $@
+cmd_lge_dtc = mkdir -p $(dir ${dtc-tmp}) ; \
+	$(CPP) $(dtc_cpp_flags) -I$(srctree)/include -I$(objtree)/include -x assembler-with-cpp -o $(dtc-tmp) $< ; \
+	$(DTC) -O dtb -o $@ -b 0 \
+		$(addprefix -i,$(dir $<) $(DTC_INCLUDE)) $(DTC_FLAGS) \
+		-d $(depfile).dtc.tmp $(dtc-tmp) ; \
+	cat $(depfile).pre.tmp $(depfile).dtc.tmp > $(depfile)
+
+$(obj)/%.dtb: $(src)/$(DTS_TARGET)/%.dts $(DTC) FORCE
+	$(call if_changed_dep,lge_dtc)
+
+$(obj)/../%.dtb: $(src)/$(DTS_TARGET)/%.dts $(DTC) FORCE
+	$(call if_changed_dep,lge_dtc)
 
 clean-files := *.dtb
