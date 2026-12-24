@@ -10651,7 +10651,11 @@ dhd_os_get_image_block(char *buf, int len, void *image)
 		return 0;
 
 	size = i_size_read(file_inode(fp));
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0))
+	rdlen = kernel_read(fp, buf, MIN(len, size), &fp->f_pos);
+#else
 	rdlen = kernel_read(fp, fp->f_pos, buf, MIN(len, size));
+#endif
 
 	if (len >= size && size != rdlen) {
 		return -EIO;
@@ -14396,7 +14400,14 @@ void dhd_get_memdump_info(dhd_pub_t *dhd)
 		DHD_ERROR(("[WIFI_SEC] %s: File [%s] doesn't exist\n", __FUNCTION__, filepath));
 		goto done;
 	} else {
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0))
+		{
+			loff_t pos = 0;
+			ret = kernel_read(fp, (char *)&mem_val, 4, &pos);
+		}
+#else
 		ret = kernel_read(fp, 0, (char *)&mem_val, 4);
+#endif
 		if (ret < 0) {
 			DHD_ERROR(("[WIFI_SEC] %s: File read error, ret=%d\n", __FUNCTION__, ret));
 			filp_close(fp, NULL);
@@ -14914,7 +14925,14 @@ dhd_force_disable_singlcore_scan(dhd_pub_t *dhd)
 	if (IS_ERR(fp)) {
 		DHD_ERROR(("/data/.cid.info file open error\n"));
 	} else {
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0))
+		{
+			loff_t pos = 0;
+			ret = kernel_read(fp, (char *)vender, 5, &pos);
+		}
+#else
 		ret = kernel_read(fp, 0, (char *)vender, 5);
+#endif
 
 		if (ret > 0 && NULL != strstr(vender, "wisol")) {
 			DHD_ERROR(("wisol module : set pm_bcnrx=0, set scan_ps=0\n"));
