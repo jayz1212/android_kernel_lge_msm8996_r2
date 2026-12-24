@@ -210,6 +210,13 @@ config MSM_GCC_8994
 	  Say Y if you want to use peripheral devices such as UART, SPI,
 	  i2c, USB, UFS, SD/eMMC, PCIe, etc.
 
+config MSM_CPU_CLK_8996
+	tristate "MSM8996 Kryo CPU/CBF CCF Clock Controller"
+	depends on COMMON_CLK_QCOM
+	help
+	  Support for the MSM8996/MSM8996Pro Kryo CPU and CBF clock
+	  controller on Linux 4.19 CCF.
+
 config MSM_GCC_8996
 	tristate "MSM8996 Global Clock Controller"
 	select QCOM_GDSC
