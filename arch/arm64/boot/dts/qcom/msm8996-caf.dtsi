@@ -898,7 +898,12 @@
 		#reset-cells = <1>;
 	};
 
+	/*
+	 * Disabled on Linux 4.19: mmcc-msm8996.c already owns 0x8c0000 via
+	 * clock_mmss and registers gfx3d_clk_src, gpu_* clocks, GDSCs, and BCRs.
+	 */
 	clock_gpu: qcom,gpucc@8c0000 {
+		status = "disabled";
 		compatible = "qcom,gpucc-8996";
 		reg = <0x8c0000 0xb00c>;
 		reg-names = "cc_base";
