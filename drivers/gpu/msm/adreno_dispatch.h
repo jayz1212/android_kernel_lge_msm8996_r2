@@ -14,8 +14,6 @@
 #ifndef ____ADRENO_DISPATCHER_H
 #define ____ADRENO_DISPATCHER_H
 
-#include <linux/kthread.h>
-
 extern unsigned int adreno_disp_preempt_fair_sched;
 extern unsigned int adreno_drawobj_timeout;
 extern unsigned int adreno_dispatch_starvation_time;
@@ -77,15 +75,12 @@ struct adreno_dispatcher_drawqueue {
  * @fault: Non-zero if a fault was detected.
  * @pending: Priority list of contexts waiting to submit drawobjs
  * @plist_lock: Spin lock to protect the pending queue
+ * @work: work_struct to put the dispatcher in a work queue
  * @kobj: kobject for the dispatcher directory in the device sysfs node
  * @idle_gate: Gate to wait on for dispatcher to idle
  * @disp_preempt_fair_sched: If set then dispatcher will try to be fair to
  * starving RB's by scheduling them in and enforcing a minimum time slice
  * for every RB that is scheduled to run on the device
- * @thread: Kthread for the command dispatcher
- * @cmd_waitq: Waitqueue for the command dispatcher
- * @send_cmds: Atomic boolean indicating that commands should be dispatched
- * @work: kthread_work queued on kgsl_driver.worker to run the dispatcher
  */
 struct adreno_dispatcher {
 	struct mutex mutex;
@@ -96,13 +91,10 @@ struct adreno_dispatcher {
 	atomic_t fault;
 	struct plist_head pending;
 	spinlock_t plist_lock;
+	struct kthread_work work;
 	struct kobject kobj;
 	struct completion idle_gate;
 	unsigned int disp_preempt_fair_sched;
-	struct task_struct *thread;
-	wait_queue_head_t cmd_waitq;
-	atomic_t send_cmds;
-	struct kthread_work work;
 };
 
 enum adreno_dispatcher_flags {

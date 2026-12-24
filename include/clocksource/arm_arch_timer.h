@@ -47,23 +47,15 @@ enum arch_timer_reg {
 #define ARCH_TIMER_USR_VT_ACCESS_EN	(1 << 8) /* virtual timer registers */
 #define ARCH_TIMER_USR_PT_ACCESS_EN	(1 << 9) /* physical timer registers */
 
-#define ARCH_TIMER_EVT_STREAM_PERIOD_US	100
-#define ARCH_TIMER_EVT_STREAM_FREQ				\
-	(USEC_PER_SEC / ARCH_TIMER_EVT_STREAM_PERIOD_US)
+#define ARCH_TIMER_EVT_STREAM_FREQ	10000	/* 100us */
 
 #ifdef CONFIG_ARM_ARCH_TIMER
 
 extern u32 arch_timer_get_rate(void);
 extern u64 (*arch_timer_read_counter)(void);
 extern struct timecounter *arch_timer_get_timecounter(void);
-extern bool arch_timer_evtstrm_available(void);
 
 #else
-
-static inline bool arch_timer_evtstrm_available(void)
-{
-	return false;
-}
 
 static inline u32 arch_timer_get_rate(void)
 {

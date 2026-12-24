@@ -45,11 +45,10 @@ static inline void signal_event(struct kgsl_device *device,
 static void _kgsl_event_worker(struct kthread_work *work)
 {
 	struct kgsl_event *event = container_of(work, struct kgsl_event, work);
+	int id = KGSL_CONTEXT_ID(event->context);
 
-	trace_kgsl_fire_event(event->context ? event->context->id :
-			KGSL_MEMSTORE_GLOBAL,
-		event->timestamp, event->result,
-		jiffies - event->created, event->func, event->prio);
+	trace_kgsl_fire_event(id, event->timestamp, event->result,
+		jiffies - event->created, event->func);
 
 	event->func(event->device, event->group, event->priv, event->result);
 
@@ -233,10 +232,16 @@ bool kgsl_event_pending(struct kgsl_device *device,
 	spin_unlock(&group->lock);
 	return result;
 }
-
-static int kgsl_add_event_common(struct kgsl_device *device,
-		struct kgsl_event_group *group, unsigned int timestamp,
-		kgsl_event_func func, void *priv, enum kgsl_priority prio)
+/**
+ * kgsl_add_event() - Add a new GPU event to a group
+ * @device: Pointer to a KGSL device
+ * @group: Pointer to the group to add the event to
+ * @timestamp: Timestamp that the event will expire on
+ * @func: Callback function for the event
+ * @priv: Private data to send to the callback function
+ */
+int kgsl_add_event(struct kgsl_device *device, struct kgsl_event_group *group,
+		unsigned int timestamp, kgsl_event_func func, void *priv)
 {
 	unsigned int queued;
 	struct kgsl_context *context = group->context;
@@ -276,12 +281,10 @@ static int kgsl_add_event_common(struct kgsl_device *device,
 	event->func = func;
 	event->created = jiffies;
 	event->group = group;
-	event->prio = prio;
 
 	kthread_init_work(&event->work, _kgsl_event_worker);
 
-	trace_kgsl_register_event(
-		KGSL_CONTEXT_ID(context), timestamp, func, prio);
+	trace_kgsl_register_event(KGSL_CONTEXT_ID(context), timestamp, func);
 
 	spin_lock(&group->lock);
 
@@ -306,31 +309,7 @@ static int kgsl_add_event_common(struct kgsl_device *device,
 
 	return 0;
 }
-
-/**
- * kgsl_add_event() - Add a new GPU event to a group
- * @device: Pointer to a KGSL device
- * @group: Pointer to the group to add the event to
- * @timestamp: Timestamp that the event will expire on
- * @func: Callback function for the event
- * @priv: Private data to send to the callback function
- */
-int kgsl_add_event(struct kgsl_device *device, struct kgsl_event_group *group,
-		unsigned int timestamp, kgsl_event_func func, void *priv)
-{
-	return kgsl_add_event_common(device, group, timestamp, func, priv,
-		KGSL_EVENT_REGULAR_PRIORITY);
-}
 EXPORT_SYMBOL(kgsl_add_event);
-
-int kgsl_add_low_prio_event(
-		struct kgsl_device *device, struct kgsl_event_group *group,
-		unsigned int timestamp, kgsl_event_func func, void *priv)
-{
-	return kgsl_add_event_common(device, group, timestamp, func, priv,
-		KGSL_EVENT_LOW_PRIORITY);
-}
-EXPORT_SYMBOL(kgsl_add_low_prio_event);
 
 static DEFINE_RWLOCK(group_lock);
 static LIST_HEAD(group_list);
@@ -392,18 +371,6 @@ void kgsl_add_event_group(struct kgsl_event_group *group,
 }
 EXPORT_SYMBOL(kgsl_add_event_group);
 
-const char *prio_to_string(enum kgsl_priority prio)
-{
-	switch (prio) {
-	case KGSL_EVENT_REGULAR_PRIORITY:
-		return "regular";
-	case KGSL_EVENT_LOW_PRIORITY:
-		return "low";
-	default:
-		return "unknown";
-	}
-}
-
 static void events_debugfs_print_group(struct seq_file *s,
 		struct kgsl_event_group *group)
 {
@@ -419,11 +386,11 @@ static void events_debugfs_print_group(struct seq_file *s,
 		group->readtimestamp(event->device, group->priv,
 			KGSL_TIMESTAMP_RETIRED, &retired);
 
-		seq_printf(s, "\t%u:%u age=%lu func=%ps [retired=%d] prio=%s\n",
+		seq_printf(s, "\t%d:%d age=%lu func=%ps [retired=%d]\n",
 			group->context ? group->context->id :
-				KGSL_MEMSTORE_GLOBAL,
+						KGSL_MEMSTORE_GLOBAL,
 			event->timestamp, jiffies  - event->created,
-			event->func, retired, prio_to_string(event->prio));
+			event->func, retired);
 	}
 	spin_unlock(&group->lock);
 }

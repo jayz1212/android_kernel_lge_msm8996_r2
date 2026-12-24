@@ -31,9 +31,9 @@ config ARM64
 	select CLONE_BACKWARDS
 	select COMMON_CLK if !ARCH_QCOM
 	select CPU_PM if (SUSPEND || CPU_IDLE)
-	select CRC32
 	select DCACHE_WORD_ACCESS
 	select EDAC_SUPPORT
+	select FRAME_POINTER
 	select GENERIC_ALLOCATOR
 	select EDAC_SUPPORT
 	select GENERIC_CLOCKEVENTS
@@ -111,7 +111,6 @@ config ARM64
 	select HAVE_ARM_SMCCC
 	select THREAD_INFO_IN_TASK
 	select HAVE_ARM_SMCCC
-	select HAVE_LD_DEAD_CODE_DATA_ELIMINATION
 	help
 	  ARM 64-bit (AArch64) Linux support.
 
@@ -736,9 +735,6 @@ config ARCH_SPARSEMEM_DEFAULT
 config ARCH_SELECT_MEMORY_MODEL
 	def_bool ARCH_SPARSEMEM_ENABLE
 
-config ARCH_FLATMEM_ENABLE
-	def_bool !NUMA
-
 config HAVE_ARCH_PFN_VALID
 	def_bool ARCH_HAS_HOLES_MEMORYMODEL || !SPARSEMEM
 
@@ -1301,7 +1297,6 @@ config BUILD_ARM64_DT_OVERLAY
 	depends on OF
 	help
 	  This option enables support for DT overlay compilation.
-
 endmenu
 
 menu "Userspace binary formats"
@@ -1409,68 +1404,6 @@ config ARCH_HIBERNATION_HEADER
 
 config ARCH_SUSPEND_POSSIBLE
 	def_bool y
-
-config SWAN2K_UNDERVOLTS_UNSAFE
-	bool "Enable unsafe undervolts for LGE_8996"
-	default n
-	help
-		Select this option to enable unsafe undervolts for
-		the LGE msm8996 and msm8996pro platforms. The voltages
-		used by selecting this config will provide higher power
-		efficiency compared to UNDERVOLTS_SAFE, but at the cost of
-		possible crashes if your device doesn't undervolt particularly 
-		well. Selecting neither of the undervolt options makes the 
-		kernel get the default voltage tables from qcom.
-
-config SWAN2K_UNDERVOLTS_SAFE
-	bool "Enable safe undervolts for LGE_8996"
-	default n
-	help
-		Select this option to enable safe undervolts for
-		the LGE msm8996 and msm8996pro platforms. While not 
-		as power efficient as the UNSAFE undervolts, the 
-		voltage tables this option selects are safe enough
-		to guarantee the kernel will work well on any of the 
-		LGE_8996 phones.
-
-config SWAN2K_GAMING_MODE
-	bool "Enable Swan2000's Gaming Mode"
-	select MSM8996_GPU_OVERCLOCK
-	select MSM8996_CPU_OVERCLOCK
-	select MSM8996_DDR_OVERCLOCK
-	default n
-	help
-		Select this option to enable Swan2000's gaming mode
-		comprised of CPU, DDR and GPU overclocks. Can be chained 
-		with the undervolt configs for better efficiency.
-
-config MSM8996_GPU_OVERCLOCK
-	bool "Overclock msm8996's gpu"
-	default n
-	help
-		Select this option to overclock msm8996's Adreno 530.
-
-config MSM8996_CPU_OVERCLOCK
-	bool "Overclock msm8996's cpu"
-	default n
-	help
-		Select this option to overclock msm8996's kryo CPU 
-		cores.
-
-config MSM8996_DDR_OVERCLOCK
-	bool "Overclock msm8996's DDR bus"
-	default n
-	help
-		Select this option to overclock msm8996's LPDDR4
-		memory from 1804MHz to 2133MHz.
-	
-config ELSA_MSM8996PRO_CLOCK_RESTRICTION
-	bool "Reduce LG V20 msm8996pro little cluster clocks"
-	default n
-	help
-		Select this option to reduce msm8996pro's little
-		cluster clocks from from 2188MHz to 1785MHz when building
-		for the LG V20, as they're all prototypes.
 
 endmenu
 
