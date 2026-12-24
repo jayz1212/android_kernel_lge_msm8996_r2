@@ -131,6 +131,12 @@ config QPNP_QNOVO5
 	  the hardware module. It also allows userspace code to read diagnostics
 	  of voltage and current measured during certain phases of the pulses.
 
+config QPNP_FG
+	tristate "Qualcomm Technologies, Inc. QPNP Fuel Gauge driver (PMI8994/PMI8996)"
+	depends on MFD_SPMI_PMIC && OF
+	help
+	  Legacy QPNP Fuel Gauge driver for PMI8994/PMI8996 PMICs.
+
 config QPNP_FG_GEN3
         tristate "QPNP GEN3 fuel gauge driver"
         depends on MFD_SPMI_PMIC
