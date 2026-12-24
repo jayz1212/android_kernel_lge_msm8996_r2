@@ -361,6 +361,7 @@ static int syna_tcm_check_dt(struct device_node *np)
 	if (count <= 0)
 		return 0;
 
+#ifdef CONFIG_DRM
 	for (i = 0; i < count; i++) {
 		node = of_parse_phandle(np, "panel", i);
 		panel = of_drm_find_panel(node);
@@ -370,6 +371,7 @@ static int syna_tcm_check_dt(struct device_node *np)
 			return 0;
 		}
 	}
+#endif
 
 	return -ENODEV;
 }
