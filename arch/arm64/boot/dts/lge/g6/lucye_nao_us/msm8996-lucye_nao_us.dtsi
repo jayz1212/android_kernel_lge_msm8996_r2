@@ -109,9 +109,8 @@
 	chan@5 {
 		label = "vcoin";
 		reg = <5>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <1>;
-		qcom,calibration-type = "absolute";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 3>;
 		qcom,scale-function = <0>;
 		qcom,hw-settle-time = <0>;
 		qcom,fast-avg-setup = <0>;
@@ -120,9 +119,8 @@
 	chan@7 {
 		label = "vph_pwr";
 		reg = <7>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <1>;
-		qcom,calibration-type = "absolute";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 3>;
 		qcom,scale-function = <0>;
 		qcom,hw-settle-time = <0>;
 		qcom,fast-avg-setup = <0>;
@@ -131,22 +129,22 @@
 	chan@39 {
 		label = "usb_id_lv";
 		reg = <0x39>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <0>;
-		qcom,hw-settle-time = <5>;
+		qcom,hw-settle-time = <500>;
 		qcom,fast-avg-setup = <0>;
 	};
 
         chan@72 {
 		label = "xo_therm";
 		reg = <0x72>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <4>;
-		qcom,hw-settle-time = <2>;
+		qcom,hw-settle-time = <200>;
 		qcom,fast-avg-setup = <0>;
 		status = "ok";
 	};
@@ -154,11 +152,11 @@
 	chan@73 {
 		label = "bd_therm_1";
 		reg = <0x73>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <2>;
-		qcom,hw-settle-time = <2>;
+		qcom,hw-settle-time = <200>;
 		qcom,fast-avg-setup = <0>;
 		status = "ok";
 	};
@@ -166,11 +164,11 @@
 	chan@74 {
 		label = "bd_therm_2";
 		reg = <0x74>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <2>;
-		qcom,hw-settle-time = <2>;
+		qcom,hw-settle-time = <200>;
 		qcom,fast-avg-setup = <0>;
 		status = "ok";
 	};
@@ -178,11 +176,11 @@
 	chan@75 {
 		label = "pa_therm0";
 		reg = <0x75>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <2>;
-		qcom,hw-settle-time = <2>;
+		qcom,hw-settle-time = <200>;
 		qcom,fast-avg-setup = <0>;
 		status = "ok";
 	};
@@ -190,22 +188,22 @@
 	chan@76 {
 		label = "pcb_rev";
 		reg = <0x76>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <0>;
-		qcom,hw-settle-time = <1>;
+		qcom,hw-settle-time = <100>;
 		qcom,fast-avg-setup = <0>;
 	};
 
 	chan@77 {
 		label = "pa_therm1";
 		reg = <0x77>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <2>;
-		qcom,hw-settle-time = <2>;
+		qcom,hw-settle-time = <200>;
 		qcom,fast-avg-setup = <0>;
 		status = "disabled";
 	};
@@ -213,22 +211,22 @@
 	chan@79 {
 		label = "usb_id_lv_pu";
 		reg = <0x79>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <0>;
-		qcom,hw-settle-time = <5>;
+		qcom,hw-settle-time = <500>;
 		qcom,fast-avg-setup = <0>;
 	};
 
 	chan@7c {
 		label = "xo_therm_buf";
 		reg = <0x7c>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <4>;
-		qcom,hw-settle-time = <2>;
+		qcom,hw-settle-time = <200>;
 		qcom,fast-avg-setup = <0>;
 		status = "disabled";
 	};
@@ -238,11 +236,11 @@
 	chan@72 {
 		label = "xo_therm";
 		reg = <0x72>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <4>;
-		qcom,hw-settle-time = <2>;
+		qcom,hw-settle-time = <200>;
 		qcom,fast-avg-setup = <0>;
 		qcom,btm-channel-number = <0x72>;
 		qcom,thermal-node;
@@ -252,11 +250,11 @@
 	chan@73 {
 		label = "bd_therm_1";
 		reg = <0x73>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <2>;
-		qcom,hw-settle-time = <2>;
+		qcom,hw-settle-time = <200>;
 		qcom,fast-avg-setup = <0>;
 		qcom,btm-channel-number = <0x48>;
 		qcom,thermal-node;
@@ -266,11 +264,11 @@
 	chan@74 {
 		label = "bd_therm_2";
 		reg = <0x74>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <2>;
-		qcom,hw-settle-time = <2>;
+		qcom,hw-settle-time = <200>;
 		qcom,fast-avg-setup = <0>;
 		qcom,btm-channel-number = <0x68>;
 		qcom,thermal-node;
@@ -280,11 +278,11 @@
 	chan@75 {
 		label = "pa_therm0";
 		reg = <0x75>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <2>;
-		qcom,hw-settle-time = <2>;
+		qcom,hw-settle-time = <200>;
 		qcom,fast-avg-setup = <0>;
 		qcom,btm-channel-number = <0x70>;
 		qcom,thermal-node;
@@ -294,11 +292,11 @@
 	chan@77 {
 		label = "pa_therm1";
 		reg = <0x77>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <2>;
-		qcom,hw-settle-time = <2>;
+		qcom,hw-settle-time = <200>;
 		qcom,fast-avg-setup = <0>;
 		qcom,btm-channel-number = <0x78>;
 		qcom,thermal-node;
@@ -308,11 +306,11 @@
 	chan@79 {
 		label = "usb_id_lv_pu";
 		reg = <0x79>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <2>;
-		qcom,hw-settle-time = <2>;
+		qcom,hw-settle-time = <200>;
 		qcom,fast-avg-setup = <3>;
 		qcom,btm-channel-number = <0x80>;
 	};
@@ -320,11 +318,11 @@
 	chan@7c {
 		label = "xo_therm_buf";
 		reg = <0x7c>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "ratiometric";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
 		qcom,scale-function = <4>;
-		qcom,hw-settle-time = <2>;
+		qcom,hw-settle-time = <200>;
 		qcom,fast-avg-setup = <0>;
 		qcom,btm-channel-number = <0x88>;
 		qcom,thermal-node;
@@ -336,9 +334,8 @@
 	chan@0 {
 		label = "usbin";
 		reg = <0>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <4>;
-		qcom,calibration-type = "absolute";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 20>;
 		qcom,scale-function = <0>;
 		qcom,hw-settle-time = <0>;
 		qcom,fast-avg-setup = <0>;
@@ -347,9 +344,8 @@
 	chan@1 {
 		label = "dcin";
 		reg = <1>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <4>;
-		qcom,calibration-type = "absolute";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 20>;
 		qcom,scale-function = <0>;
 		qcom,hw-settle-time = <0>;
 		qcom,fast-avg-setup = <0>;
@@ -358,20 +354,18 @@
 	chan@10 {
 		label = "vbackup_adc";
 		reg = <0x10>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <0>;
-		qcom,calibration-type = "absolute";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 1>;
 		qcom,scale-function = <0>;
-		qcom,hw-settle-time = <1>;
+		qcom,hw-settle-time = <100>;
 		qcom,fast-avg-setup = <2>;
 	};
 
 	chan@43 {
 		label = "usb_dp";
 		reg = <0x43>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <1>;
-		qcom,calibration-type = "absolute";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 3>;
 		qcom,scale-function = <0>;
 		qcom,hw-settle-time = <0>;
 		qcom,fast-avg-setup = <0>;
@@ -380,9 +374,8 @@
 	chan@44 {
 		label = "usb_dm";
 		reg = <0x44>;
-		qcom,decimation = <0>;
-		qcom,pre-div-channel-scaling = <1>;
-		qcom,calibration-type = "absolute";
+		qcom,decimation = <512>;
+		qcom,pre-scaling = <1 3>;
 		qcom,scale-function = <0>;
 		qcom,hw-settle-time = <0>;
 		qcom,fast-avg-setup = <0>;

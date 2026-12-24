@@ -160,7 +160,8 @@
 		};
 
 		pmi8994_vadc: vadc@3100 {
-			compatible = "qcom,qpnp-vadc";
+			compatible = "qcom,spmi-vadc";
+			#io-channel-cells = <1>;
 			reg = <0x3100 0x100>;
 			#address-cells = <1>;
 			#size-cells = <0>;
@@ -179,9 +180,8 @@
 			chan@d {
 				label = "chg_temp";
 				reg = <0xd>;
-				qcom,decimation = <0>;
-				qcom,pre-div-channel-scaling = <0>;
-				qcom,calibration-type = "absolute";
+				qcom,decimation = <512>;
+				qcom,pre-scaling = <1 1>;
 				qcom,scale-function = <16>;
 				qcom,hw-settle-time = <0>;
 				qcom,fast-avg-setup = <0>;

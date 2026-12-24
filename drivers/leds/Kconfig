@@ -808,6 +808,22 @@ config LEDS_QPNP_HAPTICS
 	  module provides haptic feedback for user actions such as a long press
 	  on the touch screen.
 
+
+
+config LEDS_QPNP
+	tristate "LED Support for Qualcomm Technologies QPNP PMICs"
+	depends on LEDS_CLASS && SPMI
+	help
+	  This option enables support for LEDs connected to QPNP PMICs
+	  (PM8994/PMI8994/PMI8996).
+
+config LEDS_QPNP_WLED
+	tristate "Support for QPNP WLED"
+	depends on LEDS_CLASS && SPMI
+	help
+	  This driver supports the WLED (White LED) functionality of Qualcomm
+	  Technologies, Inc. QPNP PMICs (PMI8994/PMI8996).
+
 config LEDS_QPNP_VIBRATOR_LDO
 	tristate "Vibrator-LDO support for QPNP PMIC"
 	depends on LEDS_CLASS && MFD_SPMI_PMIC

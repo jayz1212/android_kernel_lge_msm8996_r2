@@ -26,13 +26,12 @@
 		};
 
 		qcom,temp-alarm@2400 {
-			compatible = "qcom,qpnp-temp-alarm";
+			compatible = "qcom,spmi-temp-alarm";
 			reg = <0x2400 0x100>;
-			interrupts = <0x0 0x24 0x0 IRQ_TYPE_NONE>;
+			interrupts = <0x0 0x24 0x0 IRQ_TYPE_EDGE_BOTH>;
 			label = "pm8994_tz";
-			qcom,channel-num = <8>;
-			qcom,threshold-set = <0>;
-			qcom,temp_alarm-vadc = <&pm8994_vadc>;
+			#thermal-sensor-cells = <0>;
+			qcom,temperature-threshold-set = <0>;
 		};
 
 		qcom,power-on@800 {
@@ -268,7 +267,8 @@
 		};
 
 		pm8994_vadc: vadc@3100 {
-			compatible = "qcom,qpnp-vadc";
+			compatible = "qcom,spmi-vadc";
+			#io-channel-cells = <1>;
 			reg = <0x3100 0x100>;
 			#address-cells = <1>;
 			#size-cells = <0>;
@@ -281,9 +281,8 @@
 			chan@8 {
 				label = "die_temp";
 				reg = <8>;
-				qcom,decimation = <0>;
-				qcom,pre-div-channel-scaling = <0>;
-				qcom,calibration-type = "absolute";
+				qcom,decimation = <512>;
+				qcom,pre-scaling = <1 1>;
 				qcom,scale-function = <3>;
 				qcom,hw-settle-time = <0>;
 				qcom,fast-avg-setup = <0>;
@@ -292,9 +291,8 @@
 			chan@9 {
 				label = "ref_625mv";
 				reg = <9>;
-				qcom,decimation = <0>;
-				qcom,pre-div-channel-scaling = <0>;
-				qcom,calibration-type = "absolute";
+				qcom,decimation = <512>;
+				qcom,pre-scaling = <1 1>;
 				qcom,scale-function = <0>;
 				qcom,hw-settle-time = <0>;
 				qcom,fast-avg-setup = <0>;
@@ -303,9 +301,8 @@
 			chan@a {
 				label = "ref_1250v";
 				reg = <0xa>;
-				qcom,decimation = <0>;
-				qcom,pre-div-channel-scaling = <0>;
-				qcom,calibration-type = "absolute";
+				qcom,decimation = <512>;
+				qcom,pre-scaling = <1 1>;
 				qcom,scale-function = <0>;
 				qcom,hw-settle-time = <0>;
 				qcom,fast-avg-setup = <0>;
@@ -334,19 +331,10 @@
 		};
 
 		pm8994_rtc: qcom,pm8994_rtc {
-			compatible = "qcom,qpnp-rtc";
-			#address-cells = <1>;
-			#size-cells = <1>;
-			qcom,qpnp-rtc-write = <0>;
-			qcom,qpnp-rtc-alarm-pwrup = <0>;
-
-			qcom,pm8994_rtc_rw@6000 {
-				reg = <0x6000 0x100>;
-			};
-			qcom,pm8994_rtc_alarm@6100 {
-				reg = <0x6100 0x100>;
-				interrupts = <0x0 0x61 0x1 IRQ_TYPE_NONE>;
-			};
+			compatible = "qcom,pm8941-rtc";
+			reg = <0x6000 0x100>, <0x6100 0x100>;
+			reg-names = "rtc", "alarm";
+			interrupts = <0x0 0x61 0x1 IRQ_TYPE_EDGE_RISING>;
 		};
 	};
 

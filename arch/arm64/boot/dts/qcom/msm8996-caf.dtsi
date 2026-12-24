@@ -4183,14 +4183,22 @@
 		label = "dsps";
 	};
 
-	qcom,glink-smem-native-xprt-rpm@68000 {
-		compatible = "qcom,glink-rpm-native-xprt";
-		reg = <0x68000 0x6000>,
-			<0x9820010 0x4>;
-		reg-names = "msgram", "irq-reg-base";
-		qcom,irq-mask = <0x1>;
+	glink_rpm_msg_ram: memory@68000 {
+		compatible = "qcom,rpm-msg-ram";
+		reg = <0x68000 0x6000>;
+	};
+
+	apcs_glb: mailbox@9820000 {
+		compatible = "qcom,msm8996-apcs-hmss-global";
+		reg = <0x9820000 0x1000>;
+		#mbox-cells = <1>;
+	};
+
+	rpm_glink: rpm-glink {
+		compatible = "qcom,glink-rpm";
 		interrupts = <0 168 1>;
-		label = "rpm";
+		qcom,rpm-msg-ram = <&glink_rpm_msg_ram>;
+		mboxes = <&apcs_glb 0>;
 	};
 
 	glink_mpss: qcom,glink-ssr-modem {
