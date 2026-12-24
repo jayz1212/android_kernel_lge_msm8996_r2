@@ -37,7 +37,18 @@
 		};
 
 		pmi8994_gpios: gpios {
-			compatible = "qcom,qpnp-pin";
+			compatible = "qcom,pmi8994-gpio";
+			reg = <0xc000 0xa00>;
+			interrupts = <2 0xc0 0 IRQ_TYPE_NONE>,
+				     <2 0xc1 0 IRQ_TYPE_NONE>,
+				     <2 0xc2 0 IRQ_TYPE_NONE>,
+				     <2 0xc3 0 IRQ_TYPE_NONE>,
+				     <2 0xc4 0 IRQ_TYPE_NONE>,
+				     <2 0xc5 0 IRQ_TYPE_NONE>,
+				     <2 0xc6 0 IRQ_TYPE_NONE>,
+				     <2 0xc7 0 IRQ_TYPE_NONE>,
+				     <2 0xc8 0 IRQ_TYPE_NONE>,
+				     <2 0xc9 0 IRQ_TYPE_NONE>;
 			gpio-controller;
 			#gpio-cells = <2>;
 			#address-cells = <1>;
@@ -106,7 +117,12 @@
 		};
 
 		pmi8994_mpps: mpps {
-			compatible = "qcom,qpnp-pin";
+			compatible = "qcom,spmi-mpp";
+			reg = <0xa000 0x400>;
+			interrupts = <2 0xa0 0 IRQ_TYPE_NONE>,
+				     <2 0xa1 0 IRQ_TYPE_NONE>,
+				     <2 0xa2 0 IRQ_TYPE_NONE>,
+				     <2 0xa3 0 IRQ_TYPE_NONE>;
 			gpio-controller;
 			#gpio-cells = <2>;
 			#address-cells = <1>;
